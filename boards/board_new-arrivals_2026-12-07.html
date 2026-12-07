@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>아웃도어 13개 브랜드 주간 신상품 보드 (2026-12-07)</title>
+<style>
+  :root {
+    --teal: #085677;
+    --teal-soft: #e8f2f6;
+    --ink: #161c24;
+    --muted: #5f6c7b;
+    --line: #e2e8f0;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+  }
+  header {
+    background: var(--teal); color: #fff; padding: 22px 28px;
+    border-bottom: 3px solid #053d55;
+  }
+  header h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 0; font-size: 13px; opacity: 0.88; }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 22px; font-weight: 700; color: var(--teal); margin-top: 2px; }
+  .kpi .d { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stats-table {
+    width: 100%; border-collapse: collapse; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    font-size: 12.5px; margin-bottom: 18px;
+  }
+  .stats-table th, .stats-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  .stats-table th { background: #f1f5f9; font-weight: 600; color: var(--muted); }
+  .stats-table td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .stats-table tbody tr { cursor: pointer; transition: background .1s ease; }
+  .stats-table tbody tr:hover { background: #f8fafc; }
+  .stats-table tbody tr.row-active { background: var(--teal-soft); }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  }
+  .b-bench { background: var(--teal-soft); color: var(--teal); }
+  .b-comp { background: #eef2f7; color: #334155; }
+  .b-ok { background: #dcfce7; color: #166534; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 20; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15,23,42,.06);
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+  }
+  .controls input, .controls select {
+    padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; background: #fff;
+  }
+  .controls input { min-width: 220px; flex: 1; }
+  .brand-bar-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; font-size: 12px; color: var(--muted);
+  }
+  .brand-bar-head .sel-info { font-weight: 600; color: var(--teal); }
+  .mode-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: var(--ink);
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .mode-btn.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .chip {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    transition: all .1s ease;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+  .chip.cat-chip.active { background: #1e293b; color: #fff; border-color: #1e293b; font-weight: 600; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(8,86,119,.10); }
+  .thumb {
+    width: 100%; aspect-ratio: 4 / 5; background: #f1f5f9; overflow: hidden; position: relative;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .brand-tag {
+    position: absolute; top: 8px; left: 8px; background: rgba(22,28,36,.82); color: #fff;
+    font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 600;
+  }
+  .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .cat { font-size: 11px; color: var(--muted); }
+  .name {
+    font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; min-height: 36px;
+  }
+  .price { font-size: 14px; font-weight: 700; color: var(--teal); margin-top: auto; padding-top: 4px; }
+  .more-wrap { text-align: center; margin-top: 22px; }
+  .more-btn {
+    background: var(--teal); color: #fff; border: 0; border-radius: 8px;
+    padding: 10px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .empty { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+  .mobile-filter-toggle {
+    display: none; width: 100%; background: var(--teal); color: #fff; border: 0;
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; justify-content: space-between; align-items: center;
+  }
+  .stats-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 18px; }
+  .stats-wrap .stats-table { margin-bottom: 0; min-width: 560px; }
+  @media (max-width: 768px) {
+    header { padding: 14px 16px; }
+    header h1 { font-size: 16px; }
+    header p { font-size: 11.5px; }
+    .wrap { padding: 12px 12px 40px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { padding: 10px 12px; }
+    .kpi .v { font-size: 17px; }
+    .sticky-bar { padding: 10px; border-radius: 10px; }
+    .mobile-filter-toggle { display: flex; }
+    .filter-collapsible { display: none; margin-top: 10px; }
+    .filter-collapsible.open { display: block; }
+    .controls { flex-direction: column; align-items: stretch; gap: 7px; }
+    .controls input, .controls select { width: 100%; min-width: 0; font-size: 15px; padding: 9px 10px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .chip { flex: 0 0 auto; padding: 6px 12px; font-size: 12.5px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .body { padding: 8px 9px 10px; }
+    .name { font-size: 12px; min-height: 32px; }
+    .price { font-size: 13px; }
+    .cat { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>아웃도어 13개 브랜드 주간 신상품 보드 (2026-12-07)</h1>
+  <p>매주 월요일 11:00 자동 수집 · 이번 주 신규 등록 상품(🆕 NEW)만 필터링 (신발 제외)</p>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="l">표시 상품 수</div><div class="v">48개</div><div class="d">신발 자동 제외 · 의류/용품</div></div>
+    <div class="kpi"><div class="l">수집 성공 브랜드</div><div class="v">13 / 13</div><div class="d">벤치마크 4 + 9대 경쟁사</div></div>
+    <div class="kpi"><div class="l">기준일</div><div class="v">2026-12-07</div><div class="d">매주 월요일 11:00 자동 갱신</div></div>
+    <div class="kpi"><div class="l">현재 필터 결과</div><div class="v" id="shownCount">48개</div><div class="d">검색·브랜드 필터 적용</div></div>
+  </div>
+
+  <div class="stats-wrap">
+    <table class="stats-table">
+      <thead>
+        <tr><th>구분</th><th>브랜드</th><th>수집 소스</th><th class="r">전체 수집</th><th class="r">신규(🆕)</th><th class="r">소요</th><th>상태</th></tr>
+      </thead>
+      <tbody id="statsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="sticky-bar" id="filterBar">
+    <button class="mobile-filter-toggle" id="mobToggle" type="button">
+      <span id="mobToggleLabel">필터 열기 · 전체 13사 / 전체 카테고리</span>
+      <span id="mobToggleArrow">▼</span>
+    </button>
+    <div class="filter-collapsible" id="filterCollapsible">
+    <div class="controls">
+      <select id="brandSel" title="브랜드 빠른 선택">
+        <option value="ALL">브랜드 선택 (전체 13사)</option>
+      </select>
+      <select id="catSel" title="카테고리 빠른 선택">
+        <option value="ALL">카테고리 선택 (전체)</option>
+      </select>
+      <select id="groupSel">
+        <option value="ALL">전체 구분</option>
+        <option value="벤치마크">핵심 벤치마크 (4사)</option>
+        <option value="9대경쟁사">9대 리딩 경쟁사</option>
+      </select>
+      <input id="q" type="search" placeholder="키워드 추가 검색 (예: 구스, 고어텍스, 숏패딩, 아노락, 카고)" />
+      <select id="sortSel">
+        <option value="default">브랜드순</option>
+        <option value="price_desc">가격 높은순</option>
+        <option value="price_asc">가격 낮은순</option>
+        <option value="name">상품명순</option>
+      </select>
+    </div>
+    <div class="brand-bar-head">
+      <div>브랜드 선택 <span class="sel-info" id="selInfo"></span></div>
+      <div style="display:flex;gap:6px;">
+        <button class="mode-btn on" id="multiBtn" title="여러 브랜드·카테고리를 동시에 선택해 비교합니다">복수 비교 ON</button>
+        <button class="mode-btn" id="resetBtn">전체 초기화</button>
+      </div>
+    </div>
+    <div class="chips" id="brandChips"></div>
+    <div class="chips-row">
+      <div class="brand-bar-head" style="margin-bottom:6px;">
+        <div>카테고리 선택 <span class="sel-info" id="catSelInfo"></span></div>
+      </div>
+      <div class="chips" id="catChips"></div>
+    </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="more-wrap"><button class="more-btn" id="moreBtn" style="display:none">더 보기</button></div>
+</div>
+
+<script>
+const DATA = {"items": [{"uid": "gramicci::185481", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "185481", "name": "웨빙 키 홀더 (GREIGE)", "price": 12600, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSACKC13655001/GR26SSACKC13655001-201.jpg", "url": "https://www.gramicci.kr/products/185481", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::185476", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "185476", "name": "콤파스 키링 (PURPLE)", "price": 13800, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSACKC02306002/GR26SSACKC02306002-201.jpg", "url": "https://www.gramicci.kr/products/185476", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::185468", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "185468", "name": "G-카라비너 (BLACK)", "price": 17400, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSACKC00002001/GR26SSACKC00002001-201.JPG", "url": "https://www.gramicci.kr/products/185468", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180275", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180275", "name": "나일론 패널드 트렉 팬츠 (BLACK)", "price": 100800, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSPAOT00002001/GR26SSPAOT00002001-201.jpg", "url": "https://www.gramicci.kr/products/180275", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180274", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180274", "name": "데님 EQT 팬츠 (LIGHT WASH)", "price": 109200, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSPAJE13782002/GR26SSPAJE13782002-201.jpg", "url": "https://www.gramicci.kr/products/180274", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180222", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180222", "name": "나일론 패커블 G-쇼츠 (BANANA)", "price": 65400, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSSTOT00667001/GR26SSSTOT00667001-201.jpg", "url": "https://www.gramicci.kr/products/180222", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180194", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180194", "name": "재패니즈 샴브레이 쇼츠 (NAVY)", "price": 109200, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSSTJE00004001/GR26SSSTJE00004001-201.jpg", "url": "https://www.gramicci.kr/products/180194", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180186", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180186", "name": "울트라 라이트 테크 캡 (KIWI)", "price": 46200, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSHECP11083001/GR26SSHECP11083001-201.jpg", "url": "https://www.gramicci.kr/products/180186", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180180", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180180", "name": "나일론 그라미치 캡 (BANANA)", "price": 39000, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSHECP00667001/GR26SSHECP00667001-201.jpg", "url": "https://www.gramicci.kr/products/180180", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180163", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180163", "name": "트레일 토트 (OLIVE)", "price": 75600, "currency": "KRW", "category": "GR26SS", "std_category": "가방", "image": "https://media.worksout.co.kr/resized/live/GR26SSBATT00005001/GR26SSBATT00005001-201.jpg", "url": "https://www.gramicci.kr/products/180163", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180161", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180161", "name": "울트라 라이트 쇼퍼 (KIWI)", "price": 25200, "currency": "KRW", "category": "GR26SS", "std_category": "기타", "image": "https://media.worksout.co.kr/resized/live/GR26SSBAOT11083001/GR26SSBAOT11083001-201.jpg", "url": "https://www.gramicci.kr/products/180161", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180156", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180156", "name": "메신저 백 (BROWN)", "price": 90600, "currency": "KRW", "category": "GR26SS", "std_category": "기타", "image": "https://media.worksout.co.kr/resized/live/GR26SSBAOT00001001/GR26SSBAOT00001001-201.jpg", "url": "https://www.gramicci.kr/products/180156", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180155", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180155", "name": "벨크로 월렛 (ORANGE)", "price": 29400, "currency": "KRW", "category": "GR26SS", "std_category": "기타", "image": "https://media.worksout.co.kr/resized/live/GR26SSACWA00137001/GR26SSACWA00137001-201.jpg", "url": "https://www.gramicci.kr/products/180155", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180149", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180149", "name": "웨빙 키 홀더 (D.OLIVE)", "price": 12600, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSACKC05603001/GR26SSACKC05603001-201.jpg", "url": "https://www.gramicci.kr/products/180149", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180148", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180148", "name": "웨빙 키 홀더 (PINK)", "price": 12600, "currency": "KRW", "category": "GR26SS", "std_category": "모자/용품", "image": "https://media.worksout.co.kr/resized/live/GR26SSACKC02471001/GR26SSACKC02471001-201.jpg", "url": "https://www.gramicci.kr/products/180148", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180141", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180141", "name": "러닝맨 티 (VINTAGE BLACK)", "price": 47400, "currency": "KRW", "category": "GR26SS", "std_category": "기타", "image": "https://media.worksout.co.kr/resized/live/GR26SSTSSS02383005/GR26SSTSSS02383005-201.jpg", "url": "https://www.gramicci.kr/products/180141", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180100", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180100", "name": "러닝맨 롱슬리브 티 피그먼트 다이드 (NATURAL PIGMENT)", "price": 59400, "currency": "KRW", "category": "GR26SS", "std_category": "티셔츠/셔츠", "image": "https://media.worksout.co.kr/resized/live/GR26SSTSLS16465001/GR26SSTSLS16465001-201.jpg", "url": "https://www.gramicci.kr/products/180100", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180087", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180087", "name": "보이저 팬츠 (BARK PIGMENT)", "price": 95400, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSPAWO16612001/GR26SSPAWO16612001-201.jpg", "url": "https://www.gramicci.kr/products/180087", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180053", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180053", "name": "G-쇼츠 피그먼트 다이드 (MUSTARD PIGMENT)", "price": 59400, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSSTWO16615001/GR26SSSTWO16615001-201.jpg", "url": "https://www.gramicci.kr/products/180053", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180052", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180052", "name": "G-쇼츠 (DEEP PURPLE)", "price": 59400, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSSTWO16613001/GR26SSSTWO16613001-201.jpg", "url": "https://www.gramicci.kr/products/180052", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180051", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180051", "name": "G-쇼츠 피그먼트 다이드 (BARK PIGMENT)", "price": 59400, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSSTWO16612002/GR26SSSTWO16612002-201.jpg", "url": "https://www.gramicci.kr/products/180051", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180038", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180038", "name": "가젯 쇼츠 (SMOKEY GREY)", "price": 77400, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSSTWO16610001/GR26SSSTWO16610001-201.jpg", "url": "https://www.gramicci.kr/products/180038", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "gramicci::180016", "brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "code": "180016", "name": "오버다이드 히코리 워크 팬츠 (NAVY)", "price": 112800, "currency": "KRW", "category": "GR26SS", "std_category": "팬츠/하의", "image": "https://media.worksout.co.kr/resized/live/GR26SSPAWO00004001/GR26SSPAWO00004001-201.jpg", "url": "https://www.gramicci.kr/products/180016", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "tnf-whitelabel::WAJ3DS301B", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WAJ3DS301B", "name": "KALIX 27 LT DOWN JACKET (RDS)", "price": 348000, "currency": "KRW", "category": "화이트라벨", "std_category": "경량다운", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/WAJ3DS301B_WAJ3DS301B_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WAJ3DS301B", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "tnf-whitelabel::WAJ3DS301A", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WAJ3DS301A", "name": "KALIX 27 LT DOWN JACKET (RDS)", "price": 348000, "currency": "KRW", "category": "화이트라벨", "std_category": "경량다운", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/WAJ3DS301A_WAJ3DS301A_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WAJ3DS301A", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "tnf-whitelabel::WBJ3DS301B", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WBJ3DS301B", "name": "W'S KALIX 27 LT DOWN JACKET (RDS)", "price": 338000, "currency": "KRW", "category": "화이트라벨", "std_category": "경량다운", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000061109/WBJ3DS301B_WBJ3DS301B_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WBJ3DS301B", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "tnf-whitelabel::NJ4FS54M", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ4FS54M", "name": "COMFY ALPHA FLEECE ZIP UP", "price": 128000, "currency": "KRW", "category": "화이트라벨", "std_category": "플리스/쉐르파", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/NJ4FS54M_NJ4FS54M_primary.png", "url": "https://www.thenorthfacekorea.co.kr/product/NJ4FS54M", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "discovery::DMPD75166-SBL", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DMPD75166-SBL", "name": "남성 올버트 후드 경량 패딩자켓", "price": 209000, "currency": "KRW", "category": "남성", "std_category": "경량다운", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X26FDMPD75166SBL/thnail/D11A5DB1B6AE4C05A867053E4C1417F1.png", "url": "https://www.discovery-expedition.com/product-detail/DMPD75166-SBL", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "discovery::DWPD76166-GRS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DWPD76166-GRS", "name": "여성 올버트 후드 경량 패딩자켓", "price": 209000, "currency": "KRW", "category": "여성", "std_category": "경량다운", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X26FDWPD76166GRS/thnail/E9577C0031E44252A6BBB180DF908159.png", "url": "https://www.discovery-expedition.com/product-detail/DWPD76166-GRS", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "k2::KWP27182Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWP27182Z1", "name": "ESSENTIAL_디아망떼 패딩 후디 자켓 W (Black)", "price": 184000, "currency": "KRW", "category": "공식몰 전체", "std_category": "다운/패딩", "image": "https://contents.k-village.co.kr/Prod/2027/K/KWP27182Z1/KWP27182Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KWP27182Z1", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "k2::KWW26570Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWW26570Z1", "name": "시그니처 스노우퀸 도로시 W (Black)", "price": 499000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2026/K/KWW26570Z1/KWW26570Z1_DG_02.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KWW26570Z1", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "k2::KMW26545JX", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KMW26545JX", "name": "에어로스피어(AEROSPHERE) (Earth stone)", "price": 439000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2026/K/KMW26545JX/KMW26545JX_DG_01.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KMW26545JX", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "k2::KUW24545KV", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUW24545KV", "name": "씬에어(THINAIR) W/S 포스(FORCE) (공용) (OATMEAL GREY)", "price": 240000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2024/K/KUW24545KV/KUW24545KV_DG_01.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KUW24545KV", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "k2::KMW23341Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KMW23341Z1", "name": "시그니처 써모라이트 에코 팬츠 (ECO) (Black)", "price": 45000, "currency": "KRW", "category": "공식몰 전체", "std_category": "팬츠/하의", "image": "https://contents.k-village.co.kr/Prod/2023/K/KMW23341Z1/KMW23341Z1_DF_02.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KMW23341Z1", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TVJDW26682BLK", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TVJDW26682BLK", "name": "여성 안타티카 고어텍스 윈드스토퍼 롱 후드 헤비 다운 재킷", "price": 900000, "currency": "KRW", "category": "여성 의류", "std_category": "다운/패딩", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TVJDW26682BLK_LS1.jpg", "url": "https://www.kolonsport.com/Product/TVJDW26682BLK", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TVJDW26912BLK", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TVJDW26912BLK", "name": "여성 하이브리드 니트 다운 재킷", "price": 390000, "currency": "KRW", "category": "여성 의류", "std_category": "다운/패딩", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TVJDW26912BLK_LS1.jpg", "url": "https://www.kolonsport.com/Product/TVJDW26912BLK", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TLJDW26933BLK", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TLJDW26933BLK", "name": "남성 튜브 중경량 다운", "price": 390000, "currency": "KRW", "category": "여성 의류", "std_category": "경량다운", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TLJDW26933BLK_LS1.jpg", "url": "https://www.kolonsport.com/Product/TLJDW26933BLK", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TLJDW26931DNA", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TLJDW26931DNA", "name": "남성 튜브 경량 다운", "price": 320000, "currency": "KRW", "category": "여성 의류", "std_category": "경량다운", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TLJDW26931DNA_LS1.jpg", "url": "https://www.kolonsport.com/Product/TLJDW26931DNA", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::JKJDW26902DNA", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "JKJDW26902DNA", "name": "여성 중기장 디테쳐블 미드 다운 재킷", "price": 430000, "currency": "KRW", "category": "여성 의류", "std_category": "다운/패딩", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/JKJDW26902DNA_LS1.jpg", "url": "https://www.kolonsport.com/Product/JKJDW26902DNA", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TVJDW26912LBE", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TVJDW26912LBE", "name": "여성 하이브리드 니트 다운 재킷", "price": 390000, "currency": "KRW", "category": "여성 의류", "std_category": "다운/패딩", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TVJDW26912LBE_LS1.jpg", "url": "https://www.kolonsport.com/Product/TVJDW26912LBE", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TLJDW26933DBE", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TLJDW26933DBE", "name": "남성 튜브 중경량 다운", "price": 390000, "currency": "KRW", "category": "여성 의류", "std_category": "경량다운", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TLJDW26933DBE_LS1.jpg", "url": "https://www.kolonsport.com/Product/TLJDW26933DBE", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TLJDW26931CKH", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TLJDW26931CKH", "name": "남성 튜브 경량 다운", "price": 320000, "currency": "KRW", "category": "여성 의류", "std_category": "경량다운", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TLJDW26931CKH_LS1.jpg", "url": "https://www.kolonsport.com/Product/TLJDW26931CKH", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::JKJDW26902GBE", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "JKJDW26902GBE", "name": "여성 중기장 디테쳐블 미드 다운 재킷", "price": 430000, "currency": "KRW", "category": "여성 의류", "std_category": "다운/패딩", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/JKJDW26902GBE_LS1.jpg", "url": "https://www.kolonsport.com/Product/JKJDW26902GBE", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TVPNW26512MML", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TVPNW26512MML", "name": "여성 폴라텍 200 루즈핏 밴딩 팬츠 (SET-UP)", "price": 178000, "currency": "KRW", "category": "여성 의류", "std_category": "팬츠/하의", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS21/TVPNW26512MML_LS21.jpg", "url": "https://www.kolonsport.com/Product/TVPNW26512MML", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "kolon::TVPNW26512OAT", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TVPNW26512OAT", "name": "여성 폴라텍 200 루즈핏 밴딩 팬츠 (SET-UP)", "price": 178000, "currency": "KRW", "category": "여성 의류", "std_category": "팬츠/하의", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS21/TVPNW26512OAT_LS21.jpg", "url": "https://www.kolonsport.com/Product/TVPNW26512OAT", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "natgeo::25091", "brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "code": "25091", "name": "모션라이트 경량 구스다운 점퍼 BLACK 12% 229,000", "price": null, "currency": "KRW", "category": "남성", "std_category": "다운/패딩", "image": "https://img.nstationmall.com/mall//goods/000/000/025/091/1.jpg?resize=500", "url": "https://www.nstationmall.com/goods/detail/25091", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "nordisk::OWW26C26W3", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OWW26C26W3", "name": "[카리나착장] [어텀브리즈] 폼폼 귀달이 비니 (Off White)", "price": 89000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2026/O/OWW26C26W3/OWW26C26W3_DG_01.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OWW26C26W3", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}, {"uid": "nordisk::OMW26527Z1", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OMW26527Z1", "name": "3in1으로 다양하게 활용 가능한 다운 점퍼 실케보르G 크리스탈 구스다운 디테쳐블 점퍼 (고어 윈드스토퍼) - M (Black)", "price": 899000, "currency": "KRW", "category": "공식몰 전체", "std_category": "다운/패딩", "image": "https://contents.k-village.co.kr/Prod/2026/O/OMW26527Z1/OMW26527Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OMW26527Z1", "last_seen": "2026-12-07", "first_seen": "2026-12-07"}], "stats": [{"brand_id": "tnf-purple-label", "brand_name": "노스페이스 퍼플라벨", "group": "벤치마크", "source": "nanamica.com (Scrapling)", "fetched": 156, "new_count": 0, "sec": 4.2, "status": "OK"}, {"brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "source": "api.gramicci.kr (Scrapling JSON)", "fetched": 404, "new_count": 23, "sec": 9.2, "status": "OK"}, {"brand_id": "salomon", "brand_name": "살로몬", "group": "벤치마크", "source": "salomon.co.kr (Scrapling JSON)", "fetched": 866, "new_count": 0, "sec": 4.1, "status": "OK"}, {"brand_id": "helinox", "brand_name": "헬리녹스", "group": "벤치마크", "source": "helinoxwear.com (Scrapling)", "fetched": 232, "new_count": 0, "sec": 12.0, "status": "OK"}, {"brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "source": "thenorthfacekorea.co.kr (Scrapling)", "fetched": 663, "new_count": 4, "sec": 58.2, "status": "OK"}, {"brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "source": "api.discovery-expedition.com (Scrapling JSON)", "fetched": 1491, "new_count": 2, "sec": 12.3, "status": "OK"}, {"brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "source": "k-village.co.kr (Chrome)", "fetched": 55, "new_count": 5, "sec": 11.5, "status": "OK"}, {"brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "source": "kolonsport.com (Scrapling)", "fetched": 869, "new_count": 11, "sec": 14.5, "status": "OK"}, {"brand_id": "nepa", "brand_name": "네파", "group": "9대경쟁사", "source": "nplus.co.kr (Scrapling)", "fetched": 1052, "new_count": 0, "sec": 114.9, "status": "OK"}, {"brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "source": "byn.kr/blackyak (Scrapling)", "fetched": 595, "new_count": 0, "sec": 53.0, "status": "OK"}, {"brand_id": "snowpeak", "brand_name": "스노우피크", "group": "9대경쟁사", "source": "snowpeakstore.co.kr (Scrapling)", "fetched": 947, "new_count": 0, "sec": 25.8, "status": "OK"}, {"brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "source": "nstationmall.com (Scrapling)", "fetched": 946, "new_count": 1, "sec": 23.2, "status": "OK"}, {"brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "source": "k-village.co.kr (Chrome)", "fetched": 50, "new_count": 2, "sec": 11.5, "status": "OK"}], "categories": ["경량다운", "다운/패딩", "플리스/쉐르파", "베스트", "자켓/아우터", "맨투맨/후드", "니트/가디건", "티셔츠/셔츠", "팬츠/하의", "가방", "모자/용품", "기타"], "mode": "weekly", "date": "2026-12-07"};
+let selectedBrands = new Set(); // 비어있으면 전체
+let selectedCats = new Set();   // 비어있으면 전체
+let multiMode = true;
+let limit = 120;
+
+function fmtPrice(p, cur) {
+  if (!p) return '가격 미표기';
+  return cur === 'JPY' ? '¥' + p.toLocaleString() : p.toLocaleString() + '원';
+}
+
+function initDropdowns() {
+  const bSel = document.getElementById('brandSel');
+  const bCounts = {};
+  const cCounts = {};
+  DATA.items.forEach(it => {
+    bCounts[it.brand_id] = (bCounts[it.brand_id] || 0) + 1;
+    cCounts[it.std_category] = (cCounts[it.std_category] || 0) + 1;
+  });
+  DATA.stats.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.brand_id;
+    opt.textContent = `[${s.group}] ${s.brand_name} (${(bCounts[s.brand_id]||0).toLocaleString()}개)`;
+    bSel.appendChild(opt);
+  });
+  bSel.onchange = () => {
+    selectedBrands.clear();
+    if (bSel.value !== 'ALL') selectedBrands.add(bSel.value);
+    limit = 120;
+    syncUI();
+  };
+
+  const cSel = document.getElementById('catSel');
+  (DATA.categories || []).forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = `${cat} (${(cCounts[cat]||0).toLocaleString()}개)`;
+    cSel.appendChild(opt);
+  });
+  cSel.onchange = () => {
+    selectedCats.clear();
+    if (cSel.value !== 'ALL') selectedCats.add(cSel.value);
+    limit = 120;
+    syncUI();
+  };
+}
+
+function toggleBrand(bid, scrollToBar) {
+  if (bid === 'ALL') {
+    selectedBrands.clear();
+  } else if (multiMode) {
+    if (selectedBrands.has(bid)) selectedBrands.delete(bid);
+    else selectedBrands.add(bid);
+  } else {
+    if (selectedBrands.size === 1 && selectedBrands.has(bid)) selectedBrands.clear();
+    else { selectedBrands.clear(); selectedBrands.add(bid); }
+  }
+  limit = 120;
+  syncUI();
+  if (scrollToBar) {
+    document.getElementById('filterBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function toggleCat(cat) {
+  if (cat === 'ALL') {
+    selectedCats.clear();
+  } else if (multiMode) {
+    if (selectedCats.has(cat)) selectedCats.delete(cat);
+    else selectedCats.add(cat);
+  } else {
+    if (selectedCats.size === 1 && selectedCats.has(cat)) selectedCats.clear();
+    else { selectedCats.clear(); selectedCats.add(cat); }
+  }
+  limit = 120;
+  syncUI();
+}
+
+function renderStats() {
+  const tb = document.getElementById('statsBody');
+  tb.innerHTML = DATA.stats.map(s => `
+    <tr class="${selectedBrands.has(s.brand_id)?'row-active':''}" data-b="${s.brand_id}" title="클릭하면 이 브랜드를 선택/해제합니다">
+      <td><span class="badge ${s.group==='벤치마크'?'b-bench':'b-comp'}">${s.group}</span></td>
+      <td><b>${s.brand_name}</b></td>
+      <td style="color:#5f6c7b">${s.source}</td>
+      <td class="r">${s.fetched.toLocaleString()}</td>
+      <td class="r"><b>${s.new_count.toLocaleString()}</b></td>
+      <td class="r">${s.sec}s</td>
+      <td><span class="badge ${s.fetched>0?'b-ok':'b-warn'}">${s.status}</span></td>
+    </tr>
+  `).join('');
+  tb.querySelectorAll('tr').forEach(tr => {
+    tr.onclick = () => toggleBrand(tr.dataset.b, true);
+  });
+}
+
+function renderChips() {
+  const grp = document.getElementById('groupSel').value;
+  // 브랜드별 건수 (선택된 카테고리 기준)
+  const bCounts = {};
+  let bTotal = 0;
+  DATA.items.forEach(it => {
+    if (grp !== 'ALL' && it.group !== grp) return;
+    if (selectedCats.size > 0 && !selectedCats.has(it.std_category)) return;
+    bCounts[it.brand_id] = (bCounts[it.brand_id] || 0) + 1;
+    bTotal++;
+  });
+  const el = document.getElementById('brandChips');
+  const allChip = `<button class="chip ${selectedBrands.size===0?'active':''}" data-b="ALL">전체 (${bTotal.toLocaleString()})</button>`;
+  const rest = DATA.stats.map(s => {
+    const c = bCounts[s.brand_id] || 0;
+    const isOn = selectedBrands.has(s.brand_id);
+    return `<button class="chip ${isOn?'active':''}" data-b="${s.brand_id}">${isOn?'✓ ':''}${s.brand_name} (${c.toLocaleString()})</button>`;
+  }).join('');
+  el.innerHTML = allChip + rest;
+  el.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => toggleBrand(btn.dataset.b, false);
+  });
+
+  const selInfo = document.getElementById('selInfo');
+  const nameMap = Object.fromEntries(DATA.stats.map(s => [s.brand_id, s.brand_name]));
+  if (selectedBrands.size === 0) {
+    selInfo.textContent = '· 현재: 전체 13개 브랜드';
+  } else {
+    const names = [...selectedBrands].map(id => nameMap[id] || id).join(' + ');
+    selInfo.textContent = `· 선택 중 (${selectedBrands.size}개): ${names}`;
+  }
+  document.getElementById('brandSel').value = selectedBrands.size === 1 ? [...selectedBrands][0] : 'ALL';
+
+  // 카테고리별 건수 (선택된 브랜드 기준 실시간 반영)
+  const cCounts = {};
+  let cTotal = 0;
+  DATA.items.forEach(it => {
+    if (grp !== 'ALL' && it.group !== grp) return;
+    if (selectedBrands.size > 0 && !selectedBrands.has(it.brand_id)) return;
+    cCounts[it.std_category] = (cCounts[it.std_category] || 0) + 1;
+    cTotal++;
+  });
+  const catEl = document.getElementById('catChips');
+  const allCat = `<button class="chip cat-chip ${selectedCats.size===0?'active':''}" data-c="ALL">전체 (${cTotal.toLocaleString()})</button>`;
+  const catRest = (DATA.categories || []).map(cat => {
+    const c = cCounts[cat] || 0;
+    const isOn = selectedCats.has(cat);
+    return `<button class="chip cat-chip ${isOn?'active':''}" data-c="${cat}">${isOn?'✓ ':''}${cat} (${c.toLocaleString()})</button>`;
+  }).join('');
+  catEl.innerHTML = allCat + catRest;
+  catEl.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => toggleCat(btn.dataset.c);
+  });
+
+  const catInfo = document.getElementById('catSelInfo');
+  if (selectedCats.size === 0) {
+    catInfo.textContent = '· 현재: 전체 카테고리 (신발 제외)';
+  } else {
+    catInfo.textContent = `· 선택 중 (${selectedCats.size}개): ${[...selectedCats].join(' + ')}`;
+  }
+  document.getElementById('catSel').value = selectedCats.size === 1 ? [...selectedCats][0] : 'ALL';
+
+  const mobLbl = document.getElementById('mobToggleLabel');
+  if (mobLbl) {
+    const bTxt = selectedBrands.size === 0 ? '전체 13사' : [...selectedBrands].map(id => nameMap[id] || id).slice(0,2).join('+') + (selectedBrands.size>2 ? ` 외 ${selectedBrands.size-2}` : '');
+    const cTxt = selectedCats.size === 0 ? '전체 카테고리' : [...selectedCats].slice(0,2).join('+') + (selectedCats.size>2 ? ` 외 ${selectedCats.size-2}` : '');
+    const isOpen = document.getElementById('filterCollapsible').classList.contains('open');
+    mobLbl.textContent = `${isOpen ? '필터 닫기' : '필터 열기'} · ${bTxt} / ${cTxt}`;
+  }
+}
+
+function syncUI() {
+  renderStats();
+  renderChips();
+  renderGrid();
+}
+
+function renderGrid() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const grp = document.getElementById('groupSel').value;
+  const srt = document.getElementById('sortSel').value;
+  let arr = DATA.items.filter(it => {
+    if (selectedBrands.size > 0 && !selectedBrands.has(it.brand_id)) return false;
+    if (selectedCats.size > 0 && !selectedCats.has(it.std_category)) return false;
+    if (grp !== 'ALL' && it.group !== grp) return false;
+    if (q && !(it.name + ' ' + it.std_category + ' ' + it.category + ' ' + it.brand_name).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (srt === 'price_desc') arr.sort((a,b) => (b.price||0) - (a.price||0));
+  else if (srt === 'price_asc') arr.sort((a,b) => (a.price||9e9) - (b.price||9e9));
+  else if (srt === 'name') arr.sort((a,b) => a.name.localeCompare(b.name, 'ko'));
+
+  document.getElementById('shownCount').textContent = arr.length.toLocaleString() + '개';
+  const grid = document.getElementById('grid');
+  if (!arr.length) {
+    grid.innerHTML = '<div class="empty">조건에 맞는 상품이 없습니다.</div>';
+    document.getElementById('moreBtn').style.display = 'none';
+    return;
+  }
+  const slice = arr.slice(0, limit);
+  grid.innerHTML = slice.map(it => `
+    <a class="card" href="${it.url}" target="_blank" rel="noopener">
+      <div class="thumb">
+        ${it.image ? `<img src="${it.image}" loading="lazy" alt="" />` : ''}
+        <span class="brand-tag">${it.brand_name}</span>
+      </div>
+      <div class="body">
+        <div class="cat">${it.std_category} · ${it.code}</div>
+        <div class="name">${it.name}</div>
+        <div class="price">${fmtPrice(it.price, it.currency)}</div>
+      </div>
+    </a>
+  `).join('');
+  const mb = document.getElementById('moreBtn');
+  if (arr.length > limit) {
+    mb.style.display = 'inline-block';
+    mb.textContent = `더 보기 (${slice.length.toLocaleString()} / ${arr.length.toLocaleString()})`;
+  } else {
+    mb.style.display = 'none';
+  }
+}
+
+document.getElementById('q').oninput = () => { limit = 120; renderGrid(); };
+document.getElementById('groupSel').onchange = () => { limit = 120; syncUI(); };
+document.getElementById('sortSel').onchange = () => { renderGrid(); };
+document.getElementById('moreBtn').onclick = () => { limit += 120; renderGrid(); };
+document.getElementById('multiBtn').onclick = (e) => {
+  multiMode = !multiMode;
+  e.target.classList.toggle('on', multiMode);
+  e.target.textContent = multiMode ? '복수 비교 ON' : '단일 선택 모드';
+  if (!multiMode) {
+    if (selectedBrands.size > 1) {
+      const firstB = [...selectedBrands][0];
+      selectedBrands.clear(); selectedBrands.add(firstB);
+    }
+    if (selectedCats.size > 1) {
+      const firstC = [...selectedCats][0];
+      selectedCats.clear(); selectedCats.add(firstC);
+    }
+    syncUI();
+  }
+};
+document.getElementById('resetBtn').onclick = () => {
+  selectedBrands.clear();
+  selectedCats.clear();
+  document.getElementById('q').value = '';
+  document.getElementById('groupSel').value = 'ALL';
+  document.getElementById('sortSel').value = 'default';
+  limit = 120;
+  syncUI();
+};
+
+document.getElementById('mobToggle').onclick = () => {
+  const box = document.getElementById('filterCollapsible');
+  const open = box.classList.toggle('open');
+  document.getElementById('mobToggleArrow').textContent = open ? '▲' : '▼';
+  renderChips();
+};
+
+initDropdowns();
+syncUI();
+</script>
+</body>
+</html>
