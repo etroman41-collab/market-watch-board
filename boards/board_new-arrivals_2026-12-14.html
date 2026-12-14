@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>아웃도어 13개 브랜드 주간 신상품 보드 (2026-12-14)</title>
+<style>
+  :root {
+    --teal: #085677;
+    --teal-soft: #e8f2f6;
+    --ink: #161c24;
+    --muted: #5f6c7b;
+    --line: #e2e8f0;
+    --bg: #f6f8fa;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.45;
+  }
+  header {
+    background: var(--teal); color: #fff; padding: 22px 28px;
+    border-bottom: 3px solid #053d55;
+  }
+  header h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin: 0; font-size: 13px; opacity: 0.88; }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 20px 24px 48px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px; margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  }
+  .kpi .l { font-size: 12px; color: var(--muted); }
+  .kpi .v { font-size: 22px; font-weight: 700; color: var(--teal); margin-top: 2px; }
+  .kpi .d { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stats-table {
+    width: 100%; border-collapse: collapse; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    font-size: 12.5px; margin-bottom: 18px;
+  }
+  .stats-table th, .stats-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  .stats-table th { background: #f1f5f9; font-weight: 600; color: var(--muted); }
+  .stats-table td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .stats-table tbody tr { cursor: pointer; transition: background .1s ease; }
+  .stats-table tbody tr:hover { background: #f8fafc; }
+  .stats-table tbody tr.row-active { background: var(--teal-soft); }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  }
+  .b-bench { background: var(--teal-soft); color: var(--teal); }
+  .b-comp { background: #eef2f7; color: #334155; }
+  .b-ok { background: #dcfce7; color: #166534; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 20; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15,23,42,.06);
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+  }
+  .controls input, .controls select {
+    padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; background: #fff;
+  }
+  .controls input { min-width: 220px; flex: 1; }
+  .brand-bar-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; font-size: 12px; color: var(--muted);
+  }
+  .brand-bar-head .sel-info { font-weight: 600; color: var(--teal); }
+  .mode-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: var(--ink);
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .mode-btn.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .chip {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    transition: all .1s ease;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+  .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 600; }
+  .chip.cat-chip.active { background: #1e293b; color: #fff; border-color: #1e293b; font-weight: 600; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(8,86,119,.10); }
+  .thumb {
+    width: 100%; aspect-ratio: 4 / 5; background: #f1f5f9; overflow: hidden; position: relative;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .brand-tag {
+    position: absolute; top: 8px; left: 8px; background: rgba(22,28,36,.82); color: #fff;
+    font-size: 10.5px; padding: 2px 7px; border-radius: 5px; font-weight: 600;
+  }
+  .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .cat { font-size: 11px; color: var(--muted); }
+  .name {
+    font-size: 13px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; min-height: 36px;
+  }
+  .price { font-size: 14px; font-weight: 700; color: var(--teal); margin-top: auto; padding-top: 4px; }
+  .more-wrap { text-align: center; margin-top: 22px; }
+  .more-btn {
+    background: var(--teal); color: #fff; border: 0; border-radius: 8px;
+    padding: 10px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .empty { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+  .mobile-filter-toggle {
+    display: none; width: 100%; background: var(--teal); color: #fff; border: 0;
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; justify-content: space-between; align-items: center;
+  }
+  .stats-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 18px; }
+  .stats-wrap .stats-table { margin-bottom: 0; min-width: 560px; }
+  @media (max-width: 768px) {
+    header { padding: 14px 16px; }
+    header h1 { font-size: 16px; }
+    header p { font-size: 11.5px; }
+    .wrap { padding: 12px 12px 40px; }
+    .kpis { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { padding: 10px 12px; }
+    .kpi .v { font-size: 17px; }
+    .sticky-bar { padding: 10px; border-radius: 10px; }
+    .mobile-filter-toggle { display: flex; }
+    .filter-collapsible { display: none; margin-top: 10px; }
+    .filter-collapsible.open { display: block; }
+    .controls { flex-direction: column; align-items: stretch; gap: 7px; }
+    .controls input, .controls select { width: 100%; min-width: 0; font-size: 15px; padding: 9px 10px; }
+    .chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .chip { flex: 0 0 auto; padding: 6px 12px; font-size: 12.5px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .body { padding: 8px 9px 10px; }
+    .name { font-size: 12px; min-height: 32px; }
+    .price { font-size: 13px; }
+    .cat { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>아웃도어 13개 브랜드 주간 신상품 보드 (2026-12-14)</h1>
+  <p>매주 월요일 11:00 자동 수집 · 이번 주 신규 등록 상품(🆕 NEW)만 필터링 (신발 제외)</p>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="l">표시 상품 수</div><div class="v">95개</div><div class="d">신발 자동 제외 · 의류/용품</div></div>
+    <div class="kpi"><div class="l">수집 성공 브랜드</div><div class="v">13 / 13</div><div class="d">벤치마크 4 + 9대 경쟁사</div></div>
+    <div class="kpi"><div class="l">기준일</div><div class="v">2026-12-14</div><div class="d">매주 월요일 11:00 자동 갱신</div></div>
+    <div class="kpi"><div class="l">현재 필터 결과</div><div class="v" id="shownCount">95개</div><div class="d">검색·브랜드 필터 적용</div></div>
+  </div>
+
+  <div class="stats-wrap">
+    <table class="stats-table">
+      <thead>
+        <tr><th>구분</th><th>브랜드</th><th>수집 소스</th><th class="r">전체 수집</th><th class="r">신규(🆕)</th><th class="r">소요</th><th>상태</th></tr>
+      </thead>
+      <tbody id="statsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="sticky-bar" id="filterBar">
+    <button class="mobile-filter-toggle" id="mobToggle" type="button">
+      <span id="mobToggleLabel">필터 열기 · 전체 13사 / 전체 카테고리</span>
+      <span id="mobToggleArrow">▼</span>
+    </button>
+    <div class="filter-collapsible" id="filterCollapsible">
+    <div class="controls">
+      <select id="brandSel" title="브랜드 빠른 선택">
+        <option value="ALL">브랜드 선택 (전체 13사)</option>
+      </select>
+      <select id="catSel" title="카테고리 빠른 선택">
+        <option value="ALL">카테고리 선택 (전체)</option>
+      </select>
+      <select id="groupSel">
+        <option value="ALL">전체 구분</option>
+        <option value="벤치마크">핵심 벤치마크 (4사)</option>
+        <option value="9대경쟁사">9대 리딩 경쟁사</option>
+      </select>
+      <input id="q" type="search" placeholder="키워드 추가 검색 (예: 구스, 고어텍스, 숏패딩, 아노락, 카고)" />
+      <select id="sortSel">
+        <option value="default">브랜드순</option>
+        <option value="price_desc">가격 높은순</option>
+        <option value="price_asc">가격 낮은순</option>
+        <option value="name">상품명순</option>
+      </select>
+    </div>
+    <div class="brand-bar-head">
+      <div>브랜드 선택 <span class="sel-info" id="selInfo"></span></div>
+      <div style="display:flex;gap:6px;">
+        <button class="mode-btn on" id="multiBtn" title="여러 브랜드·카테고리를 동시에 선택해 비교합니다">복수 비교 ON</button>
+        <button class="mode-btn" id="resetBtn">전체 초기화</button>
+      </div>
+    </div>
+    <div class="chips" id="brandChips"></div>
+    <div class="chips-row">
+      <div class="brand-bar-head" style="margin-bottom:6px;">
+        <div>카테고리 선택 <span class="sel-info" id="catSelInfo"></span></div>
+      </div>
+      <div class="chips" id="catChips"></div>
+    </div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="more-wrap"><button class="more-btn" id="moreBtn" style="display:none">더 보기</button></div>
+</div>
+
+<script>
+const DATA = {"items": [{"uid": "salomon::7494594756747", "brand_id": "salomon", "brand_name": "살로몬", "group": "벤치마크", "code": "7494594756747", "name": "크로스 웜 미튼", "price": 70000, "currency": "KRW", "category": "26fwACCTR", "std_category": "기타", "image": "https://cdn.shopify.com/s/files/1/0580/9035/6875/files/LC1898000_0_GHO_rswarmmitten_deepblack_outdoor_u_674826dd-d324-4202-82f7-85cc4adf057c.png?v=1790562203", "url": "https://salomon.co.kr/products/lc1898000", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WBJ1DT480A", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WBJ1DT480A", "name": "W'S PROJECT DOWN JACKET (RDS)", "price": 448000, "currency": "KRW", "category": "화이트라벨", "std_category": "다운/패딩", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000061089/WBJ1DT480A.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WBJ1DT480A", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NS87S74L", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NS87S74L", "name": "APRES BOOTIE SHORT", "price": 159000, "currency": "KRW", "category": "화이트라벨", "std_category": "팬츠/하의", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/NS87S74L_NS87S74L_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/NS87S74L", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NJ3NT01J", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ3NT01J", "name": "VENTUS ON JACKET", "price": 238000, "currency": "KRW", "category": "화이트라벨", "std_category": "자켓/아우터", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000060343/NJ3NT01J_NJ3NT01J_primary-1.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/NJ3NT01J", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT120A", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT120A", "name": "[키링 증정] SUPER PACK II EX", "price": 179000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000061087/WHM2DT120A_WHM2DT120A_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT120A", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT102B", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT102B", "name": "[키링 증정] STANDARD MAX LITE", "price": 179000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/WHM2DT102B_WHM2DT102B_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT102B", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT102A", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT102A", "name": "[키링 증정] STANDARD MAX LITE", "price": 179000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000061086/WHM2DT102A_WHM2DT102A_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT102A", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT101B", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT101B", "name": "[키링 증정] FLARE LITE PACK", "price": 179000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/WHM2DT101B_WHM2DT101B_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT101B", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT101A", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT101A", "name": "[키링 증정] FLARE LITE PACK", "price": 179000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000061105/WHM2DT101A_WHM2DT101A_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT101A", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT100B", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT100B", "name": "[키링 증정] SUPER PACK PRO", "price": 185000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/WHM2DT100B_WHM2DT100B_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT100B", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::WHM2DT100A", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "WHM2DT100A", "name": "[키링 증정] SUPER PACK PRO", "price": 185000, "currency": "KRW", "category": "화이트라벨", "std_category": "기타", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/WHM2DT100A_WHM2DT100A_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/WHM2DT100A", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NY4MS50J", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NY4MS50J", "name": "SEAMLESS 3P SOCKS", "price": 29000, "currency": "KRW", "category": "화이트라벨", "std_category": "모자/용품", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/NY4MS50J_NY4MS50J_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/NY4MS50J", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NY4MS50K", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NY4MS50K", "name": "SEAMLESS 3P SOCKS", "price": 29000, "currency": "KRW", "category": "화이트라벨", "std_category": "모자/용품", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/NY4MS50K_NY4MS50K_primary.jpg", "url": "https://www.thenorthfacekorea.co.kr/product/NY4MS50K", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NJ1DS81L", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ1DS81L", "name": "W'S KALIX LT DOWN JACKET (RDS)", "price": 338000, "currency": "KRW", "category": "화이트라벨", "std_category": "경량다운", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000059894/NJ1DS81L_NJ1DS81L_primary-4.png", "url": "https://www.thenorthfacekorea.co.kr/product/NJ1DS81L", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NJ4FS54J", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ4FS54J", "name": "COMFY ALPHA FLEECE ZIP UP", "price": 128000, "currency": "KRW", "category": "화이트라벨", "std_category": "플리스/쉐르파", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/NJ4FS54J_NJ4FS54J_primary.png", "url": "https://www.thenorthfacekorea.co.kr/product/NJ4FS54J", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NJ3NR63L", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ3NR63L", "name": "QUADRON JACKET", "price": 258000, "currency": "KRW", "category": "화이트라벨", "std_category": "자켓/아우터", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000054149/NJ3NR63L.png", "url": "https://www.thenorthfacekorea.co.kr/product/NJ3NR63L", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NJ1DR91K", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ1DR91K", "name": "W'S ONDORA DOWN JACKET (RDS)", "price": 358000, "currency": "KRW", "category": "화이트라벨", "std_category": "다운/패딩", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000053873/NJ1DR91K-1.png", "url": "https://www.thenorthfacekorea.co.kr/product/NJ1DR91K", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "tnf-whitelabel::NJ1DR91J", "brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "code": "NJ1DR91J", "name": "W'S ONDORA DOWN JACKET (RDS)", "price": 358000, "currency": "KRW", "category": "화이트라벨", "std_category": "다운/패딩", "image": "https://image.thenorthfacekorea.co.kr/cmsstatic/product/4000053872/NJ1DR91J.png", "url": "https://www.thenorthfacekorea.co.kr/product/NJ1DR91J", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXSG4137N-BES", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXSG4137N-BES", "name": "익스페디션 슬링백", "price": 79000, "currency": "KRW", "category": "용품", "std_category": "가방", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXSG4137NBES/thnail/FE7021E5601E408598C440E3B5EEA57A.png", "url": "https://www.discovery-expedition.com/product-detail/DXSG4137N-BES", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXBK4107N-BES", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXBK4107N-BES", "name": "익스페디션 백팩", "price": 129000, "currency": "KRW", "category": "용품", "std_category": "가방", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXBK4107NBES/thnail/924DA2C3FE184102A7454474A75E4BF0.png", "url": "https://www.discovery-expedition.com/product-detail/DXBK4107N-BES", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXBK4107N-BKS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXBK4107N-BKS", "name": "익스페디션 백팩", "price": 129000, "currency": "KRW", "category": "용품", "std_category": "가방", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXBK4107NBKS/thnail/6B30A4A3A3F74D118191576B20E98B10.png", "url": "https://www.discovery-expedition.com/product-detail/DXBK4107N-BKS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCR4117N-BES", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCR4117N-BES", "name": "익스페디션 크로스백", "price": 119000, "currency": "KRW", "category": "용품", "std_category": "가방", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCR4117NBES/thnail/EFA38D7AE55B41E088AFFF03CD2A82F2.png", "url": "https://www.discovery-expedition.com/product-detail/DXCR4117N-BES", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCR4117N-BKS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCR4117N-BKS", "name": "익스페디션 크로스백", "price": 119000, "currency": "KRW", "category": "용품", "std_category": "가방", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCR4117NBKS/thnail/73563945F07C47C1B2EBE881EF9A944E.png", "url": "https://www.discovery-expedition.com/product-detail/DXCR4117N-BKS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXSG4137N-BKS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXSG4137N-BKS", "name": "익스페디션 슬링백", "price": 79000, "currency": "KRW", "category": "용품", "std_category": "가방", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXSG4137NBKS/thnail/AE74220DBD944EDBB0BCEFA66C929AAE.png", "url": "https://www.discovery-expedition.com/product-detail/DXSG4137N-BKS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCP6117N-BKS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCP6117N-BKS", "name": "피그먼트 볼캡", "price": 39000, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCP6117NBKS/thnail/A2407511416344828D4F2B01A2B1A9DD.png", "url": "https://www.discovery-expedition.com/product-detail/DXCP6117N-BKS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCP6117N-GRD", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCP6117N-GRD", "name": "피그먼트 볼캡", "price": 39000, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCP6117NGRD/thnail/7632E6DEDB0E417D8951C18DC36B49C1.png", "url": "https://www.discovery-expedition.com/product-detail/DXCP6117N-GRD", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCP6117N-WHS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCP6117N-WHS", "name": "피그먼트 볼캡", "price": 39000, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCP6117NWHS/thnail/9824E59F660D41BD8ACF1C453F10466B.png", "url": "https://www.discovery-expedition.com/product-detail/DXCP6117N-WHS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCP5017N-DGS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCP5017N-DGS", "name": "어썸 볼캡", "price": 39000, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCP5017NDGS/thnail/E5C08BEF98914B53B6983F4B446D6C64.png", "url": "https://www.discovery-expedition.com/product-detail/DXCP5017N-DGS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXCP5017N-BES", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXCP5017N-BES", "name": "어썸 볼캡", "price": 39000, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X27NDXCP5017NBES/thnail/C13BD445863F43A0B4FB9EDC84B1F72C.png", "url": "https://www.discovery-expedition.com/product-detail/DXCP5017N-BES", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXSOR066N-COD", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXSOR066N-COD", "name": "디스커버리 러너즈 하이 삭스", "price": 7200, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X26NDXSOR066NCOD/thnail/585D759EC37149B080B2D0C5FCB75BD6.png", "url": "https://www.discovery-expedition.com/product-detail/DXSOR066N-COD", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXSOR066N-DWS", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXSOR066N-DWS", "name": "디스커버리 러너즈 하이 삭스", "price": 7200, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X26NDXSOR066NDWS/thnail/43F80D72F6FB4B42B5BA8C24A6C64BB5.png", "url": "https://www.discovery-expedition.com/product-detail/DXSOR066N-DWS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "discovery::DXSOR066N-INL", "brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "code": "DXSOR066N-INL", "name": "디스커버리 러너즈 하이 삭스", "price": 7200, "currency": "KRW", "category": "용품", "std_category": "모자/용품", "image": "https://static-resource.discovery-expedition.com/cdn-cgi/image/format=auto,fit=scale-down,onerror=redirect/images/goods/ec/X26NDXSOR066NINL/thnail/72C6E076A3D049968EC0704DE230D210.png", "url": "https://www.discovery-expedition.com/product-detail/DXSOR066N-INL", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KWS27B66Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWS27B66Z1", "name": "라라(RARA) 포쉐트백 (BLACK)", "price": 69000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KWS27B66Z1/KWS27B66Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KWS27B66Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KWS27B66L3", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWS27B66L3", "name": "라라(RARA) 포쉐트백 (SAGE)", "price": 69000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KWS27B66L3/KWS27B66L3_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KWS27B66L3", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KWS27B63Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWS27B63Z1", "name": "라라(RARA) 숄더백 (BLACK)", "price": 89000, "currency": "KRW", "category": "공식몰 전체", "std_category": "가방", "image": "https://contents.k-village.co.kr/Prod/2027/K/KWS27B63Z1/KWS27B63Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KWS27B63Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KWS27B63L3", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWS27B63L3", "name": "라라(RARA) 숄더백 (SAGE)", "price": 89000, "currency": "KRW", "category": "공식몰 전체", "std_category": "가방", "image": "https://contents.k-village.co.kr/Prod/2027/K/KWS27B63L3/KWS27B63L3_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KWS27B63L3", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUA27S53Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUA27S53Z1", "name": "라이프 중목 양말(Aeroheat) (Black)", "price": 13000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUA27S53Z1/KUA27S53Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUA27S53Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUA27S53W5", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUA27S53W5", "name": "라이프 중목 양말(Aeroheat) (Ivory)", "price": 13000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUA27S53W5/KUA27S53W5_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUA27S53W5", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUA27S11Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUA27S11Z1", "name": "드라이쿨 아치서포트 양말 (Black)", "price": 15000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUA27S11Z1/KUA27S11Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUA27S11Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUA27S11W2", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUA27S11W2", "name": "드라이쿨 아치서포트 양말 (White)", "price": 15000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUA27S11W2/KUA27S11W2_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUA27S11W2", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27C51Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27C51Z1", "name": "포레스트 BALLCAP (BLACK)", "price": 55000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27C51Z1/KUS27C51Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27C51Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27C51W2", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27C51W2", "name": "포레스트 BALLCAP (WHITE)", "price": 55000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27C51W2/KUS27C51W2_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27C51W2", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27C51P1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27C51P1", "name": "포레스트 BALLCAP (L/PINK)", "price": 55000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27C51P1/KUS27C51P1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27C51P1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27C51JS", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27C51JS", "name": "포레스트 BALLCAP (D/GRAYISH BEIGE)", "price": 55000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27C51JS/KUS27C51JS_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27C51JS", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27C51G9", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27C51G9", "name": "포레스트 BALLCAP (D/GREEN)", "price": 55000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27C51G9/KUS27C51G9_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27C51G9", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27C51E2", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27C51E2", "name": "포레스트 BALLCAP (BEIGE)", "price": 55000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27C51E2/KUS27C51E2_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27C51E2", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUA27T07Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUA27T07Z1", "name": "카본 폴딩 스틱 세트 (BLACK)", "price": 235000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUA27T07Z1/KUA27T07Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUA27T07Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUA27T03Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUA27T03Z1", "name": "T그립3단 스틱(단품) (BLACK)", "price": 78000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUA27T03Z1/KUA27T03Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUA27T03Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KMP27511KV", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KMP27511KV", "name": "KTR 트라이스톤(TRISTONE) LITE 구스 다운 자켓(UNI) (OATMEAL GREY)", "price": 269000, "currency": "KRW", "category": "공식몰 전체", "std_category": "다운/패딩", "image": "https://contents.k-village.co.kr/Prod/2027/K/KMP27511KV/KMP27511KV_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KMP27511KV", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::FUM27N84C2", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "FUM27N84C2", "name": "아르고(C2) (L/Grey)", "price": 69000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/FUM27N84C2/FUM27N84C2_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/FUM27N84C2", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KMP27511JX", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KMP27511JX", "name": "KTR 트라이스톤(TRISTONE) LITE 구스 다운 자켓(UNI) (Earth stone)", "price": 269000, "currency": "KRW", "category": "공식몰 전체", "std_category": "다운/패딩", "image": "https://contents.k-village.co.kr/Prod/2027/K/KMP27511JX/KMP27511JX_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KMP27511JX", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::FUM27N83E6", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "FUM27N83E6", "name": "아르고(E6) (L/Brown)", "price": 69000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/FUM27N83E6/FUM27N83E6_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/FUM27N83E6", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::FUM27N82Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "FUM27N82Z1", "name": "아르고(Z1) (Black)", "price": 69000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/FUM27N82Z1/FUM27N82Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/FUM27N82Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27G13E2", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27G13E2", "name": "타호(E2) (Beige)", "price": 249000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27G13E2/KUS27G13E2_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27G13E2", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27G02E7", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27G02E7", "name": "크라이톤(E7) (Brown)", "price": 274000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27G02E7/KUS27G02E7_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27G02E7", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUS27G01Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUS27G01Z1", "name": "크라이톤(Z1) (Black)", "price": 274000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2027/K/KUS27G01Z1/KUS27G01Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/KUS27G01Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KMU23573K7", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KMU23573K7", "name": "실크스타(SILKSTAR) CUBE 다운 (ECO) (Khaki)", "price": 68000, "currency": "KRW", "category": "공식몰 전체", "std_category": "다운/패딩", "image": "https://contents.k-village.co.kr/Prod/2023/K/KMU23573K7/KMU23573K7_DF_02.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KMU23573K7", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KWU233862C", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWU233862C", "name": "BOOST_기모 트리코트 트레이닝 팬츠 W (SHADOW GREY)", "price": 20000, "currency": "KRW", "category": "공식몰 전체", "std_category": "팬츠/하의", "image": "https://contents.k-village.co.kr/Prod/2023/K/KWU233862C/KWU233862C_DF_02.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KWU233862C", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KUW24543Z1", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KUW24543Z1", "name": "씬에어(THINAIR) 에이스(ACE) (공용) (Black)", "price": 188000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2024/K/KUW24543Z1/KUW24543Z1_DG_02.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KUW24543Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "k2::KWW25550EJ", "brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "code": "KWW25550EJ", "name": "GOLDEN K95 베이글(BAGEL) FOX W (CHOCO)", "price": 377000, "currency": "KRW", "category": "공식몰 전체", "std_category": "기타", "image": "https://contents.k-village.co.kr/Prod/2025/K/KWW25550EJ/KWW25550EJ_DG_01.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/KWW25550EJ", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::ITG1764905631773", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "ITG1764905631773", "name": "ITG17649056317736NO01 신청가능 고급 빙벽등반 코오롱등산학교 ICE CLIMBING IN BEIJING - ADVANC", "price": 1800000, "currency": "KRW", "category": "남성 의류", "std_category": "기타", "image": "/_next/static/public/static/images/noimage-LS-300x450.9aa08d8b1f9798e48e994716e17c760b.png", "url": "https://www.kolonsport.com/Product/ITG1764905631773", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::ITG1764904903398", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "ITG1764904903398", "name": "ITG17649049033988NO01 신청가능 초급 빙벽등반 코오롱등산학교 ICE CLIMBING - BASIC (구 빙벽반) 650", "price": 650000, "currency": "KRW", "category": "남성 의류", "std_category": "기타", "image": "/_next/static/public/static/images/noimage-LS-300x450.9aa08d8b1f9798e48e994716e17c760b.png", "url": "https://www.kolonsport.com/Product/ITG1764904903398", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::ITG1734700099753", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "ITG1734700099753", "name": "ITG17347000997532NO01 마감 중급 설상등반 코오롱등산학교 WINTER MOUNTAINEERING (구 설상반) 500,", "price": 500000, "currency": "KRW", "category": "남성 의류", "std_category": "기타", "image": "/_next/static/public/static/images/noimage-LS-300x450.9aa08d8b1f9798e48e994716e17c760b.png", "url": "https://www.kolonsport.com/Product/ITG1734700099753", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::JWTBW26261MML", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "JWTBW26261MML", "name": "남성 니트페이스 집업 티셔츠", "price": 138000, "currency": "KRW", "category": "여성 의류", "std_category": "자켓/아우터", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/JWTBW26261MML_LS1.jpg", "url": "https://www.kolonsport.com/Product/JWTBW26261MML", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::JWTBW26261GBE", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "JWTBW26261GBE", "name": "남성 니트페이스 집업 티셔츠", "price": 138000, "currency": "KRW", "category": "여성 의류", "std_category": "자켓/아우터", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/JWTBW26261GBE_LS1.jpg", "url": "https://www.kolonsport.com/Product/JWTBW26261GBE", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::JWTBW26261BGY", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "JWTBW26261BGY", "name": "남성 니트페이스 집업 티셔츠", "price": 138000, "currency": "KRW", "category": "여성 의류", "std_category": "자켓/아우터", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/JWTBW26261BGY_LS1.jpg", "url": "https://www.kolonsport.com/Product/JWTBW26261BGY", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::TLJDW26943DGY", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TLJDW26943DGY", "name": "남성 중기장 경량 다운 재킷", "price": 360000, "currency": "KRW", "category": "여성 의류", "std_category": "경량다운", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TLJDW26943DGY_LS1.jpg", "url": "https://www.kolonsport.com/Product/TLJDW26943DGY", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "kolon::TLJDW26943TBE", "brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "code": "TLJDW26943TBE", "name": "남성 중기장 경량 다운 재킷", "price": 360000, "currency": "KRW", "category": "여성 의류", "std_category": "경량다운", "image": "https://images.kolonmall.com/Prod_Img/KS/2026/LS1/TLJDW26943TBE_LS1.jpg", "url": "https://www.kolonsport.com/Product/TLJDW26943TBE", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::6B59626E9011143616EF608EC8F8D5A8", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "6B59626E9011143616EF608EC8F8D5A8", "name": "트레일러닝베스트대쉬2C", "price": 75000, "currency": "KRW", "category": "남성", "std_category": "베스트", "image": "https://picweb.blackyak.com/workbook/2026_BY/2BYKSXV941_FT/2BYKSXV941_FT_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=6B59626E9011143616EF608EC8F8D5A8", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::D9F9456B554EFE4A344D526BC6DA390D", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "D9F9456B554EFE4A344D526BC6DA390D", "name": "트레일러닝베스트대쉬2C", "price": 75000, "currency": "KRW", "category": "남성", "std_category": "베스트", "image": "https://picweb.blackyak.com/workbook/2026_BY/2BYKSXV941_BK/2BYKSXV941_BK_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=D9F9456B554EFE4A344D526BC6DA390D", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::11085E2972A1452BB30E9372637EB0F6", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "11085E2972A1452BB30E9372637EB0F6", "name": "트레일러닝베스트대쉬_SL5", "price": 163200, "currency": "KRW", "category": "남성", "std_category": "베스트", "image": "https://picweb.blackyak.com/workbook/2026_BY/2BYKSXV928_WH/2BYKSXV928_WH_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=11085E2972A1452BB30E9372637EB0F6", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::B6B6898FC35E971153AF26A60558BB8D", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "B6B6898FC35E971153AF26A60558BB8D", "name": "공용 DNS 아이코닉 로고 후드티#3", "price": 135200, "currency": "KRW", "category": "여성", "std_category": "맨투맨/후드", "image": "https://picweb.blackyak.com/workbook/2025_BY/1BYSSFU908_ML/1BYSSFU908_ML_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=B6B6898FC35E971153AF26A60558BB8D", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::B72B579839F0EB74D0E5D9CBE45A10BD", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "B72B579839F0EB74D0E5D9CBE45A10BD", "name": "트레일러닝퍼포먼스캡", "price": 41000, "currency": "KRW", "category": "여성", "std_category": "모자/용품", "image": "https://picweb.blackyak.com/workbook/2026_BY/2BYHTXV903_BK/2BYHTXV903_BK_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=B72B579839F0EB74D0E5D9CBE45A10BD", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::549C5A7673E36671A74FFBA405036141", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "549C5A7673E36671A74FFBA405036141", "name": "공용 라운드 더블 긴팔티#3", "price": 44100, "currency": "KRW", "category": "여성", "std_category": "티셔츠/셔츠", "image": "https://picweb.blackyak.com/workbook/2025_BY/1BYRTSU902_MM/1BYRTSU902_MM_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=549C5A7673E36671A74FFBA405036141", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::E196865B9ABDB3178259863D38134FBA", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "E196865B9ABDB3178259863D38134FBA", "name": "공용 라운드 트리플 반팔티", "price": 44100, "currency": "KRW", "category": "여성", "std_category": "티셔츠/셔츠", "image": "https://picweb.blackyak.com/workbook/2025_BY/1BYRTXU901_MM/1BYRTXU901_MM_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=E196865B9ABDB3178259863D38134FBA", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::384F55BCD16DFBC97310F91CD2409E59", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "384F55BCD16DFBC97310F91CD2409E59", "name": "공용 라운드넥 트리플 반팔티#3", "price": 58700, "currency": "KRW", "category": "여성", "std_category": "티셔츠/셔츠", "image": "https://picweb.blackyak.com/workbook/2026_BY/1BYRTXV904_MM/1BYRTXV904_MM_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=384F55BCD16DFBC97310F91CD2409E59", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::C09C9EEE60D291FA0EE65CA107211600", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "C09C9EEE60D291FA0EE65CA107211600", "name": "공용 브이넥 더블 반팔티#3", "price": 35100, "currency": "KRW", "category": "여성", "std_category": "티셔츠/셔츠", "image": "https://picweb.blackyak.com/workbook/2026_BY/1BYRTXV902_MM/1BYRTXV902_MM_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=C09C9EEE60D291FA0EE65CA107211600", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "blackyak::C156A754E2161451CB712290D92A6C48", "brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "code": "C156A754E2161451CB712290D92A6C48", "name": "여성 루클라 튜브 다운베스트#2", "price": 254200, "currency": "KRW", "category": "여성", "std_category": "베스트", "image": "https://picweb.blackyak.com/workbook/2026_BY/1BYPAWV508_IV/1BYPAWV508_IV_WMain_list_275_FRONT.jpg", "url": "https://www.byn.kr/blackyak/shop/detail.php?pno=C156A754E2161451CB712290D92A6C48", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "snowpeak::1000012219", "brand_id": "snowpeak", "brand_name": "스노우피크", "group": "9대경쟁사", "code": "1000012219", "name": "클랜드 워싱 경량 다운 자켓 Wine", "price": 263200, "currency": "KRW", "category": "MEN", "std_category": "경량다운", "image": "https://godomall-storage.cdn-nhncommerce.com/8bed9a8aac3fd3e40e7d00120cb75013/goods/1000012219/image/memdeta/1000012219_memdeta_050.jpg", "url": "https://www.snowpeakstore.co.kr/goods/goods_view.php?goodsNo=1000012219", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "snowpeak::1000012218", "brand_id": "snowpeak", "brand_name": "스노우피크", "group": "9대경쟁사", "code": "1000012218", "name": "클랜드 워싱 경량 다운 자켓 Charcoal", "price": 263200, "currency": "KRW", "category": "MEN", "std_category": "경량다운", "image": "https://godomall-storage.cdn-nhncommerce.com/8bed9a8aac3fd3e40e7d00120cb75013/goods/1000012218/image/detail/1000012218_detail_053.jpg", "url": "https://www.snowpeakstore.co.kr/goods/goods_view.php?goodsNo=1000012218", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "natgeo::28304", "brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "code": "28304", "name": "[국가유산청 X NG] 헤론 단청 구스다운 점퍼 MIDNIGHT NAVY 11% 169,000", "price": null, "currency": "KRW", "category": "남성", "std_category": "다운/패딩", "image": "https://img.nstationmall.com/mall//goods/000/000/028/304/1.jpg?resize=500", "url": "https://www.nstationmall.com/goods/detail/28304", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "natgeo::28303", "brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "code": "28303", "name": "[국가유산청 X NG] 헤론 단청 구스다운 점퍼 DEEP ROSE 11% 169,000", "price": null, "currency": "KRW", "category": "남성", "std_category": "다운/패딩", "image": "https://img.nstationmall.com/mall//goods/000/000/028/303/1.jpg?resize=500", "url": "https://www.nstationmall.com/goods/detail/28303", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "natgeo::28302", "brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "code": "28302", "name": "[국가유산청 X NG] 헤론 단청 구스다운 점퍼 M/GREY 11% 169,000", "price": null, "currency": "KRW", "category": "남성", "std_category": "다운/패딩", "image": "https://img.nstationmall.com/mall//goods/000/000/028/302/1.jpg?resize=500", "url": "https://www.nstationmall.com/goods/detail/28302", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "natgeo::28301", "brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "code": "28301", "name": "여성 헤론 U넥 경량 구스다운 점퍼 CRYSTAL BEIGE 12% 149,000", "price": null, "currency": "KRW", "category": "남성", "std_category": "다운/패딩", "image": "https://img.nstationmall.com/mall//goods/000/000/028/301/1.jpg?resize=500", "url": "https://www.nstationmall.com/goods/detail/28301", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "natgeo::28296", "brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "code": "28296", "name": "[고윤정, 허남준 착용] 퓨어이펙트 울트라 라이트 후드 머스코비 950 다운 점퍼 SILVER GREY 10% 269,000", "price": null, "currency": "KRW", "category": "남성", "std_category": "다운/패딩", "image": "https://img.nstationmall.com/mall//goods/000/000/028/296/1.jpg?resize=500", "url": "https://www.nstationmall.com/goods/detail/28296", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OUW26221KZ", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OUW26221KZ", "name": "빅 폴라베어 기모 맨투맨 - U (OATMEAL MELANGE)", "price": 119000, "currency": "KRW", "category": "공식몰 전체", "std_category": "맨투맨/후드", "image": "https://contents.k-village.co.kr/Prod/2026/O/OUW26221KZ/OUW26221KZ_DG_01.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OUW26221KZ", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OMW26227Z1", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OMW26227Z1", "name": "빅 코듀로이 반집업 맨투맨 - M (Black)", "price": 109000, "currency": "KRW", "category": "공식몰 전체", "std_category": "자켓/아우터", "image": "https://contents.k-village.co.kr/Prod/2026/O/OMW26227Z1/OMW26227Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OMW26227Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OMW26578E8", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OMW26578E8", "name": "[찬혁착장] 카르베S 드라이 크리스탈다운 점퍼 - M (D/Brown)", "price": 579000, "currency": "KRW", "category": "공식몰 전체", "std_category": "다운/패딩", "image": "https://contents.k-village.co.kr/Prod/2026/O/OMW26578E8/OMW26578E8_DG_01.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OMW26578E8", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OUW26V04E2", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OUW26V04E2", "name": "[수현착장] 플리스 장갑 (Beige)", "price": 39000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2026/O/OUW26V04E2/OUW26V04E2_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OUW26V04E2", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OUU26206Z1", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OUU26206Z1", "name": "[MD추천] 노르디스크 BEST 스몰 폴라베어 맨투맨 - U (Black)", "price": 99000, "currency": "KRW", "category": "공식몰 전체", "std_category": "맨투맨/후드", "image": "https://contents.k-village.co.kr/Prod/2026/O/OUU26206Z1/OUU26206Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OUU26206Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OUW26109C8", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OUW26109C8", "name": "탈부착 카라로 다양한 스타일링 앙커 덱 점퍼 - U (Charcoal)", "price": 299000, "currency": "KRW", "category": "공식몰 전체", "std_category": "자켓/아우터", "image": "https://contents.k-village.co.kr/Prod/2026/O/OUW26109C8/OUW26109C8_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OUW26109C8", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OWW26337Z1", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OWW26337Z1", "name": "[셋업추천] 기모 안감 와이드 트레이닝 팬츠 저지 기모 코듀로이 트레이닝 스트레이트 팬츠 - W (Black)", "price": 129000, "currency": "KRW", "category": "공식몰 전체", "std_category": "팬츠/하의", "image": "https://contents.k-village.co.kr/Prod/2026/O/OWW26337Z1/OWW26337Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OWW26337Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OMW26275Z1", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OMW26275Z1", "name": "[폴라텍200]가벼운무게 탁월한 보온 투습성 폴라텍 플리스 버튼넥 티셔츠 - M (Black)", "price": 159000, "currency": "KRW", "category": "공식몰 전체", "std_category": "플리스/쉐르파", "image": "https://contents.k-village.co.kr/Prod/2026/O/OMW26275Z1/OMW26275Z1_DG_02.JPG/k2dims/resize/240/extent/240x320/optimize", "url": "https://www.k-village.co.kr/goods/OMW26275Z1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OUA24S52G1", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OUA24S52G1", "name": "[네이처워크] 쿨맥스 하이 삭스 (Lime)", "price": 5000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2024/O/OUA24S52G1/OUA24S52G1_DF_02.jpg/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/OUA24S52G1", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}, {"uid": "nordisk::OUA25S02MH", "brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "code": "OUA25S02MH", "name": "[시그니처] 폴라베어 미드 삭스 (Melange GREY)", "price": 8000, "currency": "KRW", "category": "공식몰 전체", "std_category": "모자/용품", "image": "https://contents.k-village.co.kr/Prod/2025/O/OUA25S02MH/OUA25S02MH_DG_02.JPG/k2dims/resize/540/extent/540x720/optimize", "url": "https://www.k-village.co.kr/goods/OUA25S02MH", "last_seen": "2026-12-14", "first_seen": "2026-12-14"}], "stats": [{"brand_id": "tnf-purple-label", "brand_name": "노스페이스 퍼플라벨", "group": "벤치마크", "source": "nanamica.com (Scrapling)", "fetched": 156, "new_count": 0, "sec": 3.7, "status": "OK"}, {"brand_id": "gramicci", "brand_name": "그라미치", "group": "벤치마크", "source": "api.gramicci.kr (Scrapling JSON)", "fetched": 404, "new_count": 0, "sec": 8.4, "status": "OK"}, {"brand_id": "salomon", "brand_name": "살로몬", "group": "벤치마크", "source": "salomon.co.kr (Scrapling JSON)", "fetched": 867, "new_count": 1, "sec": 3.8, "status": "OK"}, {"brand_id": "helinox", "brand_name": "헬리녹스", "group": "벤치마크", "source": "helinoxwear.com (Scrapling)", "fetched": 232, "new_count": 0, "sec": 11.1, "status": "OK"}, {"brand_id": "tnf-whitelabel", "brand_name": "노스페이스 화이트라벨", "group": "9대경쟁사", "source": "thenorthfacekorea.co.kr (Scrapling)", "fetched": 679, "new_count": 17, "sec": 54.7, "status": "OK"}, {"brand_id": "discovery", "brand_name": "디스커버리 익스페디션", "group": "9대경쟁사", "source": "api.discovery-expedition.com (Scrapling JSON)", "fetched": 1505, "new_count": 14, "sec": 10.1, "status": "OK"}, {"brand_id": "k2", "brand_name": "K2", "group": "9대경쟁사", "source": "k-village.co.kr (Chrome)", "fetched": 55, "new_count": 28, "sec": 7.2, "status": "OK"}, {"brand_id": "kolon", "brand_name": "코오롱스포츠", "group": "9대경쟁사", "source": "kolonsport.com (Scrapling)", "fetched": 872, "new_count": 8, "sec": 12.5, "status": "OK"}, {"brand_id": "nepa", "brand_name": "네파", "group": "9대경쟁사", "source": "nplus.co.kr (Scrapling)", "fetched": 1052, "new_count": 0, "sec": 48.2, "status": "OK"}, {"brand_id": "blackyak", "brand_name": "블랙야크", "group": "9대경쟁사", "source": "byn.kr/blackyak (Scrapling)", "fetched": 612, "new_count": 10, "sec": 46.8, "status": "OK"}, {"brand_id": "snowpeak", "brand_name": "스노우피크", "group": "9대경쟁사", "source": "snowpeakstore.co.kr (Scrapling)", "fetched": 949, "new_count": 2, "sec": 23.9, "status": "OK"}, {"brand_id": "natgeo", "brand_name": "내셔널지오그래픽", "group": "9대경쟁사", "source": "nstationmall.com (Scrapling)", "fetched": 783, "new_count": 5, "sec": 18.2, "status": "OK"}, {"brand_id": "nordisk", "brand_name": "노르디스크", "group": "9대경쟁사", "source": "k-village.co.kr (Chrome)", "fetched": 52, "new_count": 10, "sec": 7.2, "status": "OK"}], "categories": ["경량다운", "다운/패딩", "플리스/쉐르파", "베스트", "자켓/아우터", "맨투맨/후드", "니트/가디건", "티셔츠/셔츠", "팬츠/하의", "가방", "모자/용품", "기타"], "mode": "weekly", "date": "2026-12-14"};
+let selectedBrands = new Set(); // 비어있으면 전체
+let selectedCats = new Set();   // 비어있으면 전체
+let multiMode = true;
+let limit = 120;
+
+function fmtPrice(p, cur) {
+  if (!p) return '가격 미표기';
+  return cur === 'JPY' ? '¥' + p.toLocaleString() : p.toLocaleString() + '원';
+}
+
+function initDropdowns() {
+  const bSel = document.getElementById('brandSel');
+  const bCounts = {};
+  const cCounts = {};
+  DATA.items.forEach(it => {
+    bCounts[it.brand_id] = (bCounts[it.brand_id] || 0) + 1;
+    cCounts[it.std_category] = (cCounts[it.std_category] || 0) + 1;
+  });
+  DATA.stats.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.brand_id;
+    opt.textContent = `[${s.group}] ${s.brand_name} (${(bCounts[s.brand_id]||0).toLocaleString()}개)`;
+    bSel.appendChild(opt);
+  });
+  bSel.onchange = () => {
+    selectedBrands.clear();
+    if (bSel.value !== 'ALL') selectedBrands.add(bSel.value);
+    limit = 120;
+    syncUI();
+  };
+
+  const cSel = document.getElementById('catSel');
+  (DATA.categories || []).forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = `${cat} (${(cCounts[cat]||0).toLocaleString()}개)`;
+    cSel.appendChild(opt);
+  });
+  cSel.onchange = () => {
+    selectedCats.clear();
+    if (cSel.value !== 'ALL') selectedCats.add(cSel.value);
+    limit = 120;
+    syncUI();
+  };
+}
+
+function toggleBrand(bid, scrollToBar) {
+  if (bid === 'ALL') {
+    selectedBrands.clear();
+  } else if (multiMode) {
+    if (selectedBrands.has(bid)) selectedBrands.delete(bid);
+    else selectedBrands.add(bid);
+  } else {
+    if (selectedBrands.size === 1 && selectedBrands.has(bid)) selectedBrands.clear();
+    else { selectedBrands.clear(); selectedBrands.add(bid); }
+  }
+  limit = 120;
+  syncUI();
+  if (scrollToBar) {
+    document.getElementById('filterBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function toggleCat(cat) {
+  if (cat === 'ALL') {
+    selectedCats.clear();
+  } else if (multiMode) {
+    if (selectedCats.has(cat)) selectedCats.delete(cat);
+    else selectedCats.add(cat);
+  } else {
+    if (selectedCats.size === 1 && selectedCats.has(cat)) selectedCats.clear();
+    else { selectedCats.clear(); selectedCats.add(cat); }
+  }
+  limit = 120;
+  syncUI();
+}
+
+function renderStats() {
+  const tb = document.getElementById('statsBody');
+  tb.innerHTML = DATA.stats.map(s => `
+    <tr class="${selectedBrands.has(s.brand_id)?'row-active':''}" data-b="${s.brand_id}" title="클릭하면 이 브랜드를 선택/해제합니다">
+      <td><span class="badge ${s.group==='벤치마크'?'b-bench':'b-comp'}">${s.group}</span></td>
+      <td><b>${s.brand_name}</b></td>
+      <td style="color:#5f6c7b">${s.source}</td>
+      <td class="r">${s.fetched.toLocaleString()}</td>
+      <td class="r"><b>${s.new_count.toLocaleString()}</b></td>
+      <td class="r">${s.sec}s</td>
+      <td><span class="badge ${s.fetched>0?'b-ok':'b-warn'}">${s.status}</span></td>
+    </tr>
+  `).join('');
+  tb.querySelectorAll('tr').forEach(tr => {
+    tr.onclick = () => toggleBrand(tr.dataset.b, true);
+  });
+}
+
+function renderChips() {
+  const grp = document.getElementById('groupSel').value;
+  // 브랜드별 건수 (선택된 카테고리 기준)
+  const bCounts = {};
+  let bTotal = 0;
+  DATA.items.forEach(it => {
+    if (grp !== 'ALL' && it.group !== grp) return;
+    if (selectedCats.size > 0 && !selectedCats.has(it.std_category)) return;
+    bCounts[it.brand_id] = (bCounts[it.brand_id] || 0) + 1;
+    bTotal++;
+  });
+  const el = document.getElementById('brandChips');
+  const allChip = `<button class="chip ${selectedBrands.size===0?'active':''}" data-b="ALL">전체 (${bTotal.toLocaleString()})</button>`;
+  const rest = DATA.stats.map(s => {
+    const c = bCounts[s.brand_id] || 0;
+    const isOn = selectedBrands.has(s.brand_id);
+    return `<button class="chip ${isOn?'active':''}" data-b="${s.brand_id}">${isOn?'✓ ':''}${s.brand_name} (${c.toLocaleString()})</button>`;
+  }).join('');
+  el.innerHTML = allChip + rest;
+  el.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => toggleBrand(btn.dataset.b, false);
+  });
+
+  const selInfo = document.getElementById('selInfo');
+  const nameMap = Object.fromEntries(DATA.stats.map(s => [s.brand_id, s.brand_name]));
+  if (selectedBrands.size === 0) {
+    selInfo.textContent = '· 현재: 전체 13개 브랜드';
+  } else {
+    const names = [...selectedBrands].map(id => nameMap[id] || id).join(' + ');
+    selInfo.textContent = `· 선택 중 (${selectedBrands.size}개): ${names}`;
+  }
+  document.getElementById('brandSel').value = selectedBrands.size === 1 ? [...selectedBrands][0] : 'ALL';
+
+  // 카테고리별 건수 (선택된 브랜드 기준 실시간 반영)
+  const cCounts = {};
+  let cTotal = 0;
+  DATA.items.forEach(it => {
+    if (grp !== 'ALL' && it.group !== grp) return;
+    if (selectedBrands.size > 0 && !selectedBrands.has(it.brand_id)) return;
+    cCounts[it.std_category] = (cCounts[it.std_category] || 0) + 1;
+    cTotal++;
+  });
+  const catEl = document.getElementById('catChips');
+  const allCat = `<button class="chip cat-chip ${selectedCats.size===0?'active':''}" data-c="ALL">전체 (${cTotal.toLocaleString()})</button>`;
+  const catRest = (DATA.categories || []).map(cat => {
+    const c = cCounts[cat] || 0;
+    const isOn = selectedCats.has(cat);
+    return `<button class="chip cat-chip ${isOn?'active':''}" data-c="${cat}">${isOn?'✓ ':''}${cat} (${c.toLocaleString()})</button>`;
+  }).join('');
+  catEl.innerHTML = allCat + catRest;
+  catEl.querySelectorAll('.chip').forEach(btn => {
+    btn.onclick = () => toggleCat(btn.dataset.c);
+  });
+
+  const catInfo = document.getElementById('catSelInfo');
+  if (selectedCats.size === 0) {
+    catInfo.textContent = '· 현재: 전체 카테고리 (신발 제외)';
+  } else {
+    catInfo.textContent = `· 선택 중 (${selectedCats.size}개): ${[...selectedCats].join(' + ')}`;
+  }
+  document.getElementById('catSel').value = selectedCats.size === 1 ? [...selectedCats][0] : 'ALL';
+
+  const mobLbl = document.getElementById('mobToggleLabel');
+  if (mobLbl) {
+    const bTxt = selectedBrands.size === 0 ? '전체 13사' : [...selectedBrands].map(id => nameMap[id] || id).slice(0,2).join('+') + (selectedBrands.size>2 ? ` 외 ${selectedBrands.size-2}` : '');
+    const cTxt = selectedCats.size === 0 ? '전체 카테고리' : [...selectedCats].slice(0,2).join('+') + (selectedCats.size>2 ? ` 외 ${selectedCats.size-2}` : '');
+    const isOpen = document.getElementById('filterCollapsible').classList.contains('open');
+    mobLbl.textContent = `${isOpen ? '필터 닫기' : '필터 열기'} · ${bTxt} / ${cTxt}`;
+  }
+}
+
+function syncUI() {
+  renderStats();
+  renderChips();
+  renderGrid();
+}
+
+function renderGrid() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const grp = document.getElementById('groupSel').value;
+  const srt = document.getElementById('sortSel').value;
+  let arr = DATA.items.filter(it => {
+    if (selectedBrands.size > 0 && !selectedBrands.has(it.brand_id)) return false;
+    if (selectedCats.size > 0 && !selectedCats.has(it.std_category)) return false;
+    if (grp !== 'ALL' && it.group !== grp) return false;
+    if (q && !(it.name + ' ' + it.std_category + ' ' + it.category + ' ' + it.brand_name).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (srt === 'price_desc') arr.sort((a,b) => (b.price||0) - (a.price||0));
+  else if (srt === 'price_asc') arr.sort((a,b) => (a.price||9e9) - (b.price||9e9));
+  else if (srt === 'name') arr.sort((a,b) => a.name.localeCompare(b.name, 'ko'));
+
+  document.getElementById('shownCount').textContent = arr.length.toLocaleString() + '개';
+  const grid = document.getElementById('grid');
+  if (!arr.length) {
+    grid.innerHTML = '<div class="empty">조건에 맞는 상품이 없습니다.</div>';
+    document.getElementById('moreBtn').style.display = 'none';
+    return;
+  }
+  const slice = arr.slice(0, limit);
+  grid.innerHTML = slice.map(it => `
+    <a class="card" href="${it.url}" target="_blank" rel="noopener">
+      <div class="thumb">
+        ${it.image ? `<img src="${it.image}" loading="lazy" alt="" />` : ''}
+        <span class="brand-tag">${it.brand_name}</span>
+      </div>
+      <div class="body">
+        <div class="cat">${it.std_category} · ${it.code}</div>
+        <div class="name">${it.name}</div>
+        <div class="price">${fmtPrice(it.price, it.currency)}</div>
+      </div>
+    </a>
+  `).join('');
+  const mb = document.getElementById('moreBtn');
+  if (arr.length > limit) {
+    mb.style.display = 'inline-block';
+    mb.textContent = `더 보기 (${slice.length.toLocaleString()} / ${arr.length.toLocaleString()})`;
+  } else {
+    mb.style.display = 'none';
+  }
+}
+
+document.getElementById('q').oninput = () => { limit = 120; renderGrid(); };
+document.getElementById('groupSel').onchange = () => { limit = 120; syncUI(); };
+document.getElementById('sortSel').onchange = () => { renderGrid(); };
+document.getElementById('moreBtn').onclick = () => { limit += 120; renderGrid(); };
+document.getElementById('multiBtn').onclick = (e) => {
+  multiMode = !multiMode;
+  e.target.classList.toggle('on', multiMode);
+  e.target.textContent = multiMode ? '복수 비교 ON' : '단일 선택 모드';
+  if (!multiMode) {
+    if (selectedBrands.size > 1) {
+      const firstB = [...selectedBrands][0];
+      selectedBrands.clear(); selectedBrands.add(firstB);
+    }
+    if (selectedCats.size > 1) {
+      const firstC = [...selectedCats][0];
+      selectedCats.clear(); selectedCats.add(firstC);
+    }
+    syncUI();
+  }
+};
+document.getElementById('resetBtn').onclick = () => {
+  selectedBrands.clear();
+  selectedCats.clear();
+  document.getElementById('q').value = '';
+  document.getElementById('groupSel').value = 'ALL';
+  document.getElementById('sortSel').value = 'default';
+  limit = 120;
+  syncUI();
+};
+
+document.getElementById('mobToggle').onclick = () => {
+  const box = document.getElementById('filterCollapsible');
+  const open = box.classList.toggle('open');
+  document.getElementById('mobToggleArrow').textContent = open ? '▲' : '▼';
+  renderChips();
+};
+
+initDropdowns();
+syncUI();
+</script>
+</body>
+</html>
